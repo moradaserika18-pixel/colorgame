@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Color Vision Challenge</title>
+<style>
+body{
+  font-family:Arial, Helvetica, sans-serif;
+  text-align:center;
+  background:linear-gradient(135deg,#f6f9ff,#e9f1ff);
+  margin-top:40px;
+}
+
+h1{color:#333}
+
+#grid{
+  display:grid;
+  grid-template-columns:repeat(4,80px);
+  gap:12px;
+  justify-content:center;
+  margin-top:25px;
+}
+
+.box{
+  width:80px;
+  height:80px;
+  border-radius:12px;
+  cursor:pointer;
+  transition:transform .2s, box-shadow .2s;
+}
+
+.box:hover{
+  transform:scale(1.08);
+  box-shadow:0 6px 12px rgba(0,0,0,0.2);
+}
+
+button{
+  padding:10px 22px;
+  font-size:16px;
+  border:none;
+  border-radius:10px;
+  background:#4a6cff;
+  color:white;
+  cursor:pointer;
+}
+
+button:hover{
+  background:#2f4fff;
+}
+
+#message{
+  font-size:24px;
+  margin-top:30px;
+  font-weight:bold;
+  max-width:600px;
+  margin-left:auto;
+  margin-right:auto;
+}
+
+.win{
+  animation:pop 1s ease forwards;
+  color:#ff2f6d;
+}
+
+@keyframes pop{
+  0%{transform:scale(0.5);opacity:0}
+  60%{transform:scale(1.2)}
+  100%{transform:scale(1);opacity:1}
+}
+
+#photo{
+  display:none;
+  margin-top:25px;
+}
+
+#photo img{
+  width:200px;
+  border-radius:20px;
+  box-shadow:0 10px 25px rgba(0,0,0,0.25);
+  animation:float 3s ease-in-out infinite;
+}
+
+@keyframes float{
+  0%{transform:translateY(0px)}
+  50%{transform:translateY(-10px)}
+  100%{transform:translateY(0px)}
+}
+
+</style>
+</head>
+<body>
+
+<h1>🎨 Color Vision Challenge</h1>
+<p>Find the slightly different color!</p>
+<h3 id="level">Level 1 / 5</h3>
+
+<div id="grid"></div>
+
+<div id="message"></div>
+
+<div id="photo">
+<!-- Replace myphoto.jpg with your actual picture file -->
+<img src="myphoto.jpg" alt="My Photo">
+</div>
+
+<br>
+<button onclick="startGame()">Restart</button>
+
+<script>
+let level = 1;
+const maxLevel = 5;
+
+function randomColor(){
+  const r = Math.floor(Math.random()*180);
+  const g = Math.floor(Math.random()*180);
+  const b = Math.floor(Math.random()*180);
+  return {r,g,b};
+}
+
+function drawGrid(){
+  const grid = document.getElementById('grid');
+  grid.innerHTML='';
+  const base = randomColor();
+
+  // Easier difference
+  const diff = 40 - level*4;
+
+  const oddIndex = Math.floor(Math.random()*16);
+
+  for(let i=0;i<16;i++){
+    const box=document.createElement('div');
+    box.className='box';
+
+    let r=base.r,g=base.g,b=base.b;
+
+    if(i===oddIndex){
+      r+=diff;
+      g+=diff;
+      b+=diff;
+      box.onclick=nextLevel;
+    }
+
+    box.style.background=`rgb(${r},${g},${b})`;
+    grid.appendChild(box);
+  }
+}
+
+function nextLevel(){
+  if(level<maxLevel){
+    level++;
+    document.getElementById('level').innerText=`Level ${level} / 5`;
+    drawGrid();
+  }else{
+
+    document.getElementById('grid').innerHTML='';
+    document.getElementById('level').innerText='🎉 You Win!';
+
+    const msg = document.getElementById('message');
+    msg.classList.add('win');
+
+    msg.innerText = "You don't even need glasses. Your eyesight is perfect—perfect enough to see that I'm GWAPO. Ohhhh, kiligon nasad dayon. Chill lang mylove ako lang to. I love youu! ❤️";
+
+    document.getElementById('photo').style.display='block';
+  }
+}
+
+function startGame(){
+  level=1;
+  document.getElementById('level').innerText='Level 1 / 5';
+  document.getElementById('message').innerText='';
+  document.getElementById('message').classList.remove('win');
+  document.getElementById('photo').style.display='none';
+  drawGrid();
+}
+
+startGame();
+</script>
+
+</body>
+</html>
